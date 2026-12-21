@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard ♡ favper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #efefef;
+      --card-gray-1: #d4d4d4;
+      --card-gray-2: #e3e3e3;
+      --cream-accent: #f7f7f7;
+      --deep-accent: #1c1c1c;
+      --text-dark: #141414;
+      --text-sub: #5c5c5c;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', 'Mitr', sans-serif; }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 24px 16px 80px;
+      display: flex;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 440px; }
+    #loginView { min-height: 75vh; display: flex; flex-direction: column; justify-content: center; }
+    .card-panel {
+      background: var(--white);
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.12);
+      border: 1.5px solid var(--card-gray-1);
+      margin-bottom: 16px;
+    }
+    .panel-title {
+      font-size: 16px; font-weight: 700;
+      color: var(--text-dark); margin-bottom: 14px;
+    }
+    .field-label {
+      font-size: 12px; font-weight: 600;
+      color: var(--text-sub); display: block; margin-bottom: 5px;
+    }
+    .input-box, .textarea-box {
+      width: 100%; padding: 12px 14px;
+      border: 1.5px solid var(--card-gray-1);
+      border-radius: 16px; font-size: 13.5px;
+      background: var(--white); color: var(--text-dark);
+      outline: none; margin-bottom: 12px;
+    }
+    .input-box:focus, .textarea-box:focus {
+      border-color: var(--deep-accent);
+    }
+    .btn-main {
+      width: 100%;
+      background: var(--deep-accent);
+      color: #fff; border: none; padding: 13px;
+      border-radius: 18px; font-size: 14.5px;
+      font-weight: 600; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+    .btn-logout {
+      background: var(--white);
+      border: 1.5px solid var(--card-gray-1);
+      color: var(--text-dark);
+      padding: 6px 14px; border-radius: 14px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    #dashboardView { display: none; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Login -->
+    <div id="loginView">
+      <div class="card-panel" style="text-align: center;">
+        <h2 style="margin-bottom: 18px; font-size: 20px;">Admin Login</h2>
+        <form onsubmit="handleAuth(event)">
+          <input type="email" id="email" class="input-box" placeholder="email" required autocomplete="off">
+          <input type="password" id="password" class="input-box" placeholder="password" required autocomplete="off">
+          <button type="submit" class="btn-main">เข้าสู่ระบบ</button>
+          <p id="authError" style="color:#b91c1c; font-size:12px; margin-top:10px; display:none;">ข้อมูลเข้าสู่ระบบไม่ถูกต้อง</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardView">
+      <div class="top-bar">
+        <div style="font-weight: 700; font-size: 17px;">favper Admin Control</div>
+        <button type="button" class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+      </div>
+
+      <div class="card-panel">
+        <div class="panel-title">รูปภาพและหัวข้อ</div>
+
+        <label class="field-label">ลิงก์แบนเนอร์:</label>
+        <input type="url" id="bannerInp" class="input-box" placeholder="https://files.catbox.moe/mj9iuv.jpeg">
+
+        <label class="field-label">ลิงก์รูปโปรไฟล์:</label>
+        <input type="url" id="profileInp" class="input-box" placeholder="https://files.catbox.moe/2cmlau.jpeg">
+
+        <label class="field-label">ชื่อร้าน / หัวข้อหลัก:</label>
+        <input type="text" id="titleInp" class="input-box" placeholder="ช่องทางการให้ค่าขนม favper">
+
+        <label class="field-label">ไบโอ:</label>
+        <textarea id="descInp" class="textarea-box" rows="4"></textarea>
+      </div>
+
+      <div class="card-panel">
+        <div class="panel-title">บัญชีรับเงิน</div>
+
+        <label class="field-label">k-plus:</label>
+        <input type="text" id="kbankInp" class="input-box" placeholder="227-8-29139-4">
+
+        <label class="field-label">wallet:</label>
+        <input type="text" id="walletInp" class="input-box" placeholder="081-278-5148">
+      </div>
+
+      <div class="card-panel">
+        <div class="panel-title">คำอธิบาย, รูป 1000x1000 & โน้ตสลิป</div>
+
+        <label class="field-label">ช่องใส่คำอธิบาย:</label>
+        <textarea id="noticeInp" class="textarea-box" rows="3"></textarea>
+
+        <label class="field-label">ลิงก์รูปภาพ (1000 x 1000):</label>
+        <input type="url" id="postImgInp" class="input-box" placeholder="https://files.catbox.moe/ozyfe9.jpeg">
+
+        <label class="field-label">โน้ตสลิป (คัดลอกเฉพาะข้อความนี้):</label>
+        <input type="text" id="copyNoteInp" class="input-box" placeholder="ใช้บริการร้านเฟบเป้อ">
+
+        <label class="field-label">ลิงก์เพลง (.mp3):</label>
+        <input type="url" id="musicInp" class="input-box" placeholder="ใส่ลิงก์เพลง (ถ้ามี)">
+      </div>
+
+      <button type="button" class="btn-main" id="saveBtn" style="padding:14px; margin-bottom:20px;" onclick="saveAll()">
+        บันทึกข้อมูลขึ้นระบบทันที
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const DB_COLLECTION = "favper_site_data";
+    const DB_DOC = "main_content";
+
+    const TARGET_ID = "d2FuaXRzaHlhc2FuamFpQGdtYWlsLmNvbQ==";
+    const TARGET_KEY = "QDAyMTM1NS8va2hhb3ctb3VuMTMvLyk=";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let siteData = {
+      banner: "https://files.catbox.moe/mj9iuv.jpeg",
+      profile: "https://files.catbox.moe/2cmlau.jpeg",
+      pageTitle: "ช่องทางการให้ค่าขนม favper",
+      desc: "รบกวนลูกค้ากำกับสลิปให้เฟบด้วยนะคะ\nหากไม่ได้กำกับ รบกวนโอนเพิ่ม 1฿ และกำกับให้ด้วยน้า\nขอบคุณค่ะ",
+      kbankNum: "227-8-29139-4",
+      walletNum: "081-278-5148",
+      notice: "❗️ ก่อนโอนรบกวนลูกค้าเช็คเลขบัญชีและชื่อบัญชีให้ถูกต้องก่อนโอนทุกครั้งนะคะ\nหากโอนผิดร้านเฟบไม่รับผิดชอบทุกกรณีค่ะ",
+      postImg: "https://files.catbox.moe/ozyfe9.jpeg",
+      copyNote: "ใช้บริการร้านเฟบเป้อ",
+      musicUrl: ""
+    };
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    window.onload = function() {
+      if (sessionStorage.getItem('favper_auth') === 'true') {
+        showDashboard();
+      }
+    };
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const mail = document.getElementById('email').value.trim().toLowerCase();
+      const pass = document.getElementById('password').value.trim();
+
+      if (toBase64Utf8(mail) === TARGET_ID && toBase64Utf8(pass) === TARGET_KEY) {
+        sessionStorage.setItem('favper_auth', 'true');
+        showDashboard();
+      } else {
+        document.getElementById('authError').style.display = 'block';
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('favper_auth');
+      location.reload();
+    }
+
+    async function showDashboard() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashboardView').style.display = 'block';
+
+      try {
+        const doc = await db.collection(DB_COLLECTION).doc(DB_DOC).get();
+        if (doc.exists) siteData = { ...siteData, ...doc.data() };
+      } catch (err) {}
+
+      document.getElementById('bannerInp').value = siteData.banner || '';
+      document.getElementById('profileInp').value = siteData.profile || '';
+      document.getElementById('titleInp').value = siteData.pageTitle || '';
+      document.getElementById('descInp').value = siteData.desc || '';
+      document.getElementById('kbankInp').value = siteData.kbankNum || '';
+      document.getElementById('walletInp').value = siteData.walletNum || '';
+      document.getElementById('noticeInp').value = siteData.notice || '';
+      document.getElementById('postImgInp').value = siteData.postImg || '';
+      document.getElementById('copyNoteInp').value = siteData.copyNote || '';
+      document.getElementById('musicInp').value = siteData.musicUrl || '';
+    }
+
+    async function saveAll() {
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกข้อมูล... ⏳';
+
+      siteData.banner = document.getElementById('bannerInp').value.trim();
+      siteData.profile = document.getElementById('profileInp').value.trim();
+      siteData.pageTitle = document.getElementById('titleInp').value.trim();
+      siteData.desc = document.getElementById('descInp').value;
+      siteData.kbankNum = document.getElementById('kbankInp').value.trim();
+      siteData.walletNum = document.getElementById('walletInp').value.trim();
+      siteData.notice = document.getElementById('noticeInp').value;
+      siteData.postImg = document.getElementById('postImgInp').value.trim();
+      siteData.copyNote = document.getElementById('copyNoteInp').value.trim();
+      siteData.musicUrl = document.getElementById('musicInp').value.trim();
+
+      try {
+        await db.collection(DB_COLLECTION).doc(DB_DOC).set(siteData);
+        alert('บันทึกข้อมูลสำเร็จเรียบร้อยแล้วค่ะ');
+      } catch (err) {
+        alert('เกิดข้อผิดพลาดในการบันทึก กรุณาลองใหม่อีกครั้ง');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกข้อมูลขึ้นระบบทันที';
+      }
+    }
+  </script>
+</body>
+</html>
