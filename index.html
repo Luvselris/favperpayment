@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+  <title id="pageTitleText">ช่องทางการให้ค่าขนม favper</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      /* โทนขาว-เทา-ดำ ตามภาพ */
+      --bg-color: #efefef;
+      --card-gray-1: #d4d4d4;
+      --card-gray-2: #e3e3e3;
+      --cream-accent: #f7f7f7;
+      --deep-accent: #1c1c1c;
+      --text-dark: #141414;
+      --text-sub: #5c5c5c;
+      --white: #ffffff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 60px;
+      position: relative;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 1. ส่วนหัว: แบนเนอร์ + โปรไฟล์ */
+    .header-box {
+      background: var(--white);
+      border-radius: 28px;
+      padding: 12px 12px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--card-gray-1);
+    }
+
+    .banner-wrap {
+      width: 100%;
+      height: 145px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--card-gray-2);
+    }
+
+    .banner-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-wrap {
+      position: relative;
+      margin-top: -48px;
+      display: inline-block;
+    }
+
+    .profile-img {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--white);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      background: var(--white);
+      display: block;
+    }
+
+    .main-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    /* 2. กล่องคำอธิบาย / ไบโอ */
+    .desc-card {
+      background: var(--cream-accent);
+      border: 1.5px solid var(--card-gray-1);
+      border-radius: 22px;
+      padding: 16px 18px;
+      text-align: center;
+      line-height: 1.8;
+      font-size: 13.5px;
+      color: var(--text-dark);
+      white-space: pre-line;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    /* 3. กล่องกดคัดลอกข้อความ (โน้ตสลิป) */
+    .copy-banner-card {
+      background: var(--white);
+      border: 1.5px solid var(--card-gray-1);
+      border-radius: 20px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      gap: 8px;
+    }
+
+    .copy-banner-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.4;
+    }
+
+    .btn-action {
+      background: var(--deep-accent);
+      color: var(--white);
+      border: none;
+      padding: 7px 16px;
+      border-radius: 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-action:active {
+      transform: scale(0.94);
+    }
+
+    /* 4. กล่องบัญชีต่างๆ */
+    .bank-card {
+      background: var(--white);
+      border: 1.5px solid var(--card-gray-1);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      position: relative;
+      gap: 10px;
+    }
+
+    .bank-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .bank-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .bank-number,
+    .bank-number a,
+    a[href^="tel"] {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-dark) !important;
+      -webkit-text-fill-color: var(--text-dark) !important;
+      letter-spacing: 0.5px;
+      text-decoration: none !important;
+      pointer-events: none;
+    }
+
+    /* 5. รูปภาพขนาด 1000 x 1000 */
+    .post-img-card {
+      background: var(--white);
+      border: 1.5px solid var(--card-gray-1);
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .post-img-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      border-radius: 16px;
+    }
+
+    /* 6. กล่องคำกำกับใต้รูป */
+    .notice-card {
+      background: var(--cream-accent);
+      border: 1.5px solid var(--card-gray-1);
+      border-radius: 20px;
+      padding: 16px 18px;
+      text-align: center;
+      line-height: 1.75;
+      font-size: 13px;
+      color: var(--text-dark);
+      white-space: pre-line;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(20, 20, 20, 0.94);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      padding: 9px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      z-index: 99999;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- เพลงพื้นหลัง (ตั้งค่าผ่านหลังบ้านได้) -->
+  <audio id="bgMusic" loop preload="auto" playsinline></audio>
+
+  <div class="wrapper">
+
+    <!-- 1. ส่วนหัว -->
+    <div class="header-box">
+      <div class="banner-wrap">
+        <img id="bannerImg" class="banner-img" src="https://files.catbox.moe/mj9iuv.jpeg" alt="Banner">
+      </div>
+      <div class="profile-wrap">
+        <img id="profileImg" class="profile-img" src="https://files.catbox.moe/2cmlau.jpeg" alt="Profile">
+      </div>
+      <h1 class="main-title" id="pageTitleText">ช่องทางการให้ค่าขนม favper</h1>
+    </div>
+
+    <!-- 2. ไบโอ -->
+    <div class="desc-card" id="descBoxText">รบกวนลูกค้ากำกับสลิปให้เฟบด้วยนะคะ
+หากไม่ได้กำกับ รบกวนโอนเพิ่ม 1฿ และกำกับให้ด้วยน้า
+ขอบคุณค่ะ</div>
+
+    <!-- 3. K-Plus -->
+    <div class="bank-card">
+      <div class="bank-info">
+        <div class="bank-title">k-plus</div>
+        <div class="bank-number" id="kbankNumText">227-8-29139-4</div>
+      </div>
+      <button type="button" class="btn-action" onclick="copyPlainNumber('kbankNumText')">คัดลอก</button>
+    </div>
+
+    <!-- 4. Wallet -->
+    <div class="bank-card">
+      <div class="bank-info">
+        <div class="bank-title">wallet</div>
+        <div class="bank-number" id="walletNumText">081-278-5148</div>
+      </div>
+      <button type="button" class="btn-action" onclick="copyPlainNumber('walletNumText')">คัดลอก</button>
+    </div>
+
+    <!-- 5. ช่องใส่คำอธิบาย -->
+    <div class="notice-card" id="noticeBoxText">❗️ ก่อนโอนรบกวนลูกค้าเช็คเลขบัญชีและชื่อบัญชีให้ถูกต้องก่อนโอนทุกครั้งนะคะ
+หากโอนผิดร้านเฟบไม่รับผิดชอบทุกกรณีค่ะ</div>
+
+    <!-- 6. รูปภาพขนาด 1000 x 1000 -->
+    <div class="post-img-card">
+      <img id="postImage" src="https://files.catbox.moe/ozyfe9.jpeg" alt="Post 1000x1000">
+    </div>
+
+    <!-- 7. โน้ตสลิป (คัดลอกเฉพาะ "ใช้บริการร้านเฟบเป้อ") -->
+    <div class="copy-banner-card">
+      <div class="copy-banner-text">โน้ตสลิป : <span id="copyNoteTarget">ใช้บริการร้านเฟบเป้อ</span></div>
+      <button type="button" class="btn-action" onclick="copyNoteOnly()">คัดลอก</button>
+    </div>
+
+  </div>
+
+  <div class="toast-msg" id="toastMsg">คัดลอกแล้วค่ะ</div>
+
+  <script>
+    const DB_COLLECTION = "favper_site_data";
+    const DB_DOC = "main_content";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const music = document.getElementById('bgMusic');
+    let audioContext;
+
+    function playMusic() {
+      if (!music.getAttribute('src')) return;
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      if (music.paused) music.play().catch(() => {});
+    }
+
+    window.addEventListener('load', playMusic);
+    document.addEventListener('DOMContentLoaded', playMusic);
+    ['touchstart', 'touchend', 'click', 'scroll', 'pointerdown', 'mousemove'].forEach(evt => {
+      document.addEventListener(evt, function trig() {
+        playMusic();
+        document.removeEventListener(evt, trig);
+      }, { passive: true });
+    });
+
+    function applyData(d) {
+      if (!d) return;
+      if (d.banner) document.getElementById('bannerImg').src = d.banner;
+      if (d.profile) document.getElementById('profileImg').src = d.profile;
+      if (d.pageTitle) {
+        document.getElementById('pageTitleText').textContent = d.pageTitle;
+        document.title = d.pageTitle;
+      }
+      if (d.desc) document.getElementById('descBoxText').textContent = d.desc;
+      if (d.kbankNum) document.getElementById('kbankNumText').textContent = d.kbankNum;
+      if (d.walletNum) document.getElementById('walletNumText').textContent = d.walletNum;
+      if (d.notice) document.getElementById('noticeBoxText').textContent = d.notice;
+      if (d.postImg) document.getElementById('postImage').src = d.postImg;
+      if (d.copyNote) document.getElementById('copyNoteTarget').textContent = d.copyNote;
+      if (d.musicUrl && music.src !== d.musicUrl) {
+        music.src = d.musicUrl;
+        playMusic();
+      }
+    }
+
+    try {
+      const cached = localStorage.getItem('favper_cache');
+      if (cached) applyData(JSON.parse(cached));
+    } catch (e) {}
+
+    db.collection(DB_COLLECTION).doc(DB_DOC).onSnapshot(doc => {
+      if (doc.exists) {
+        const d = doc.data();
+        localStorage.setItem('favper_cache', JSON.stringify(d));
+        applyData(d);
+      }
+    });
+
+    function showToast(txt) {
+      const t = document.getElementById('toastMsg');
+      t.textContent = txt;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyTextSafe(text, toastMessage) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+      showToast(toastMessage);
+    }
+
+    // คัดลอกเฉพาะ "ใช้บริการร้านเฟบเป้อ"
+    function copyNoteOnly() {
+      const val = document.getElementById('copyNoteTarget').textContent.trim();
+      copyTextSafe(val, "คัดลอกโน้ตสลิปแล้วค่ะ");
+    }
+
+    // คัดลอกเฉพาะเลขบัญชี (ไม่ติดสีน้ำเงิน)
+    function copyPlainNumber(elementId) {
+      const raw = document.getElementById(elementId).textContent;
+      const cleanNum = raw.replace(/[^0-9]/g, '');
+      copyTextSafe(cleanNum, "คัดลอกเลขบัญชีแล้วค่ะ");
+    }
+  </script>
+</body>
+</html>
